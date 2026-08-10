@@ -1,0 +1,114 @@
+---
+title: I got sick of the PureGym app, so I put my gym pass in Apple Wallet
+excerpt: turns out there was nothing to reverse engineer at all
+author: Rafee Jenkins
+publishedAt: '10/08/2026'
+keywords: ['apple-wallet', 'cloudflare', 'passkit', 'reverse-engineering']
+---
+
+Every time I go to the gym I do the same little dance. Unlock phone, open the PureGym app, wait for it to load, wait for it to load a bit more, and then finally scan the QR code while someone stands behind me waiting for the turnstile.
+
+It's maybe five seconds. But it's five seconds every single time, and it winds me up.
+
+So I went digging to see if I could generate that QR code myself.
+
+## TL;DR
+- there is no QR algorithm to reverse engineer - the app just downloads the code from an API
+- the code is valid for about **7 days**, even though the app refreshes it every 60 seconds
+- so you can fetch it in advance and stick it in Apple Wallet
+- a Cloudflare Worker keeps it fresh via APNs so I never think about it again
+- code is here: [rafeeJ/puregym-wallet](https://github.com/rafeeJ/puregym-wallet)
+
+## The bit where I was completely wrong
+
+I went in assuming the app was generating the QR locally - some TOTP-ish thing seeded off my member number that I'd have to work out.
+
+Nope. It just calls an API:
+
+```
+POST https://auth.puregym.com/connect/token
+grant_type=password&username=<email>&password=<your 8 digit gym pin>&scope=pgcapi offline_access
+Authorization: Basic cm8uY2xpZW50Og==
+```
+
+That basic auth header decodes to `ro.client:` - a public client id with no secret. And your **gym door PIN is your API password**, which I still find a bit wild.
+
+Then:
+
+```
+GET https://capi.puregym.com/api/v2/member/qrcode
+```
+
+```json
+{
+  "QrCode": "exerp:checkin:...-...-...",
+  "RefreshIn": "0:01:00",
+  "ExpiresIn": "167:55:00"
+}
+```
+
+And there it is. `RefreshIn` is 60 seconds, which is why the app is constantly chattering away. But `ExpiresIn` is **167 hours**. Seven days.
+
+The app is being needlessly chatty and that's the entire reason it feels slow at the turnstile. The code in my pocket was already valid the whole time.
+
+The payload is plain text (`exerp:` - they're using Exerp as their gym management backend), so rendering it as a QR is a one liner.
+
+## Getting it into Wallet
+
+This is where it stopped being a five minute job.
+
+A `.pkpass` is just a zip with a `pass.json`, some images, a `manifest.json` of SHA-1 hashes, and a `signature` - which is a detached PKCS#7 signature over that manifest, signed with a certificate from Apple.
+
+Which means: Apple Developer account (£79/yr), a Pass Type ID, a certificate, and the whole Keychain Access CSR dance.
+
+The Keychain bit is genuinely the worst part, and there's one trap that got me:
+
+> when you export the `.p12`, you have to select **both** the certificate **and** the private key underneath it. If the menu says "Export 1 item" you've done it wrong.
+
+A `.p12` with no private key looks completely fine and signs absolutely nothing, and you don't find out until much later with a rubbish error message. I wrote a wizard script in the repo that checks for this so nobody else has to lose an evening to it.
+
+Once that's sorted, signing is just:
+
+```bash
+openssl smime -binary -sign \
+  -certfile wwdr.pem -signer cert.pem -inkey key.pem \
+  -in manifest.json -out signature -outform DER
+```
+
+Zip it up, AirDrop it to your phone, and it works. I took it to the gym and the turnstile opened. Genuinely a great feeling.
+
+## Keeping it fresh
+
+Problem: the barcode is baked into the pass at signing time, and the code dies after 7 days. So either I regenerate it by hand every week (no thanks) or the pass updates itself.
+
+Apple has a whole thing for this - the PassKit web service. Your pass carries a `webServiceURL`, the device registers with it, and you send a silent push notification to tell Wallet "come and get a new one".
+
+I put it on a Cloudflare Worker. Daily cron, fetches a new code, re-signs the pass, pushes to APNs. The signing happens **inside** the Worker using `pkijs` - no Node compat flag needed, which I was not expecting to work first time.
+
+## Things that cost me hours
+
+Writing these down mostly for future me.
+
+**Wallet does not send an auth header on the serial numbers endpoint.** Every guide I read said all endpoints need `Authorization: ApplePass <token>`. They don't. `GET /v1/devices/{id}/registrations/{passType}` gets sent with no auth at all, and if you 401 it, updates just silently stop working forever. There's no error anywhere except a `POST /v1/log` from the device saying:
+
+```
+Get serial #s task ... encountered error: Unexpected response code 401
+```
+
+I only found it because I happened to be tailing the logs. That one would have had me for days.
+
+**Don't set `apns-push-type`.** Pass pushes work fine with `.p8` token auth, `apns-topic` set to your pass type identifier, and no push type header. Setting it causes weird failures.
+
+**You can't reach APNs from `wrangler dev`.** You get "Network connection lost" and think you've broken something. You haven't - it works from the deployed Worker, it's just local dev not doing HTTP/2 to Apple.
+
+**Worker deploys take ~15 seconds to propagate.** I chased a phantom "stale bundle cache" bug for a while before realising I was just testing too fast.
+
+## Would I recommend it
+
+Honestly? The £79 dev account for a gym QR code is a ridiculous trade. But I already had one.
+
+One thing worth flagging if you do try this: the auto-updating version needs your gym PIN stored in the Worker's secrets, i.e. your actual physical door code sitting in a cloud service. I was fine with that for a gym. If you're not, the repo works perfectly well as a local script you run once a week - you just lose the magic.
+
+Everything's on GitHub: [rafeeJ/puregym-wallet](https://github.com/rafeeJ/puregym-wallet)
+
+Now I just tap the side button twice and walk straight through. Worth it.
