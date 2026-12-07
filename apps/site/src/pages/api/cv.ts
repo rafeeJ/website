@@ -7,7 +7,7 @@ export const prerender = false;
  * The CV Google Doc, shared as "Anyone with the link can view". Not a secret:
  * it's the ID from the doc's share link (docs.google.com/document/d/<ID>/edit).
  */
-const CV_DOC_ID = "REPLACE_WITH_DOC_ID";
+const CV_DOC_ID = "1WCkKIUx9BqC5_8RVd2mat1xa5R0DbQQ-7pXpMeFhY-Q";
 
 /** Exports the CV as a PDF on each request, so the download is always the latest version. */
 export const GET: APIRoute = async () => {

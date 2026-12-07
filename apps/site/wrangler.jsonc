@@ -3,11 +3,12 @@
   "name": "rafeejenkins-site",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
-  // Preview on *.workers.dev until DNS is cut over from Vercel. At cutover, add:
-  // "routes": [
-  //   { "pattern": "rafeejenkins.com", "custom_domain": true },
-  //   { "pattern": "www.rafeejenkins.com", "custom_domain": true }
-  // ],
-  "workers_dev": true,
+  // Cloudflare manages the DNS records + certificates for these.
+  "routes": [
+    { "pattern": "rafeejenkins.com", "custom_domain": true },
+    { "pattern": "www.rafeejenkins.com", "custom_domain": true }
+  ],
+  // Serve only on the real domain; previews still get *.workers.dev URLs.
+  "workers_dev": false,
   "preview_urls": true
 }
