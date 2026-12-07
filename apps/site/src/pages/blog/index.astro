@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import { formatDate, getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+---
+
+<Base title="Rafee's Blog" description="I write stuff maybe sometimes.">
+  <main>
+    <h1>Blog</h1>
+    <ul>
+      {
+        posts.map((post) => (
+          <li>
+            <a class="card" href={`/blog/${post.id}`}>
+              <header>
+                <h2>{post.data.title}</h2>
+                <p class="muted">{post.readingTime}</p>
+              </header>
+              <p>{post.data.description ?? post.data.excerpt}</p>
+              <footer>
+                <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
+              </footer>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</Base>
+
+<style>
+  h1 {
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 1.875rem;
+    font-weight: 700;
+  }
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem 0;
+  }
+  .card {
+    display: block;
+  }
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--primary);
+  }
+  .muted {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+</style>

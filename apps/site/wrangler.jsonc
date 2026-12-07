@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rafeejenkins-site",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Preview on *.workers.dev until DNS is cut over from Vercel. At cutover, add:
+  // "routes": [
+  //   { "pattern": "rafeejenkins.com", "custom_domain": true },
+  //   { "pattern": "www.rafeejenkins.com", "custom_domain": true }
+  // ],
+  "workers_dev": true,
+  "preview_urls": true
+}

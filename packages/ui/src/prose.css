@@ -1,0 +1,109 @@
+/* Long-form article typography (replacement for @tailwindcss/typography). */
+.prose {
+  max-width: 65ch;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--foreground);
+
+  & > * + * {
+    margin-top: 1.25em;
+  }
+
+  & h1 {
+    font-size: 2.25em;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.9em;
+  }
+  & h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.33;
+    margin-top: 2em;
+    margin-bottom: 1em;
+  }
+  & h3 {
+    font-size: 1.25em;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+  }
+  & :is(h2, h3) + * {
+    margin-top: 0;
+  }
+
+  & a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & strong {
+    font-weight: 600;
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.625em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.5em;
+  }
+  & li::marker {
+    color: var(--muted-foreground);
+  }
+
+  & blockquote {
+    padding-left: 1em;
+    border-left: 0.25rem solid var(--border);
+    font-style: italic;
+  }
+
+  & hr {
+    margin: 3em 0;
+    border-top: 1px solid var(--border);
+  }
+
+  & img,
+  & iframe {
+    max-width: 100%;
+    margin: 2em 0;
+  }
+
+  & :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: 600;
+    padding: 0.1em 0.3em;
+    border-radius: 0.25rem;
+    background: var(--muted);
+  }
+
+  & pre {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    line-height: 1.7;
+    padding: 0.85em 1.15em;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    overflow-x: auto;
+  }
+}
+
+/* Astro/Shiki dual-theme code blocks: light by default, dark under .dark */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+:root.dark .astro-code,
+:root.dark .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}

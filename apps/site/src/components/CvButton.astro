@@ -1,0 +1,34 @@
+---
+/**
+ * Downloads the CV (served by /api/cv, which exports it from Google Docs).
+ * On phones that support it, opens the native share sheet with the PDF instead.
+ */
+---
+
+<a class="btn cv-button" href="/api/cv" download="rafeejenkins-cv.pdf">download cv</a>
+
+<script>
+  const FILE_NAME = "rafeejenkins-cv.pdf";
+  const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
+  const canShareFiles = () =>
+    !!navigator.canShare?.({ files: [new File([""], FILE_NAME, { type: "application/pdf" })] });
+
+  document.querySelectorAll<HTMLAnchorElement>(".cv-button").forEach((button) => {
+    button.addEventListener("click", async (event) => {
+      if (!isMobile() || !canShareFiles()) return; // normal download
+      event.preventDefault();
+      const label = button.textContent;
+      button.textContent = "loading...";
+      try {
+        const response = await fetch(button.href);
+        if (!response.ok) throw new Error(`CV request failed: ${response.status}`);
+        const file = new File([await response.blob()], FILE_NAME, { type: "application/pdf" });
+        await navigator.share({ files: [file] });
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") console.error(error);
+      } finally {
+        button.textContent = label;
+      }
+    });
+  });
+</script>

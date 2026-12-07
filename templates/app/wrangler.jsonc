@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rafeejenkins-__APP__",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Cloudflare creates the DNS record + certificate on first deploy.
+  "routes": [{ "pattern": "__APP__.rafeejenkins.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": true
+  // Data? Add a D1 database or KV namespace here, e.g.
+  // "d1_databases": [{ "binding": "DB", "database_name": "__APP__" }]
+  // Private? Put the subdomain behind Cloudflare Access (Zero Trust > Access > Applications).
+}

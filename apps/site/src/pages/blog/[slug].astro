@@ -1,0 +1,72 @@
+---
+import "@rafee/ui/prose.css";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { getPosts } from "../../lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, excerpt, publishedAt, keywords, featuredVideo, featuredImage } = post.data;
+---
+
+<Base
+  title={`${title} by Rafee Jenkins`}
+  ogTitle={`${title} | by Rafee Jenkins`}
+  description={description ?? excerpt}
+  ogType="article"
+  publishedTime={publishedAt}
+  keywords={keywords}
+>
+  <main>
+    <a class="btn back" href="/blog">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      All posts
+    </a>
+
+    <article class="prose">
+      <h1>{title}</h1>
+      {
+        featuredVideo ? (
+          <iframe
+            width="100%"
+            height="450"
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(featuredVideo)}`}
+            title="YouTube video player"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          />
+        ) : featuredImage ? (
+          <img src={featuredImage} alt="" width="800" height="400" />
+        ) : null
+      }
+      <Content />
+    </article>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .back {
+    align-self: flex-start;
+    margin: 0.5rem 0;
+  }
+  article {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  h1 {
+    text-align: center;
+    color: var(--primary);
+  }
+</style>

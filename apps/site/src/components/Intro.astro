@@ -1,0 +1,71 @@
+---
+import { siGooglecloud, siReact, siTypescript } from "simple-icons";
+
+const favourites = [
+  { icon: siReact, label: "React" },
+  { icon: siTypescript, label: "TypeScript" },
+  { icon: siGooglecloud, label: "GCP" },
+];
+---
+
+<section>
+  <h1>Hey, I&apos;m Rafee 👋🏽</h1>
+  <div class="copy">
+    <p>
+      I&apos;m currently helping improve women&apos;s healthcare at{" "}
+      <a href="https://hertilityhealth.com/" target="_blank" rel="noopener noreferrer">Hertility</a>.
+    </p>
+    <p>Some of my favourite technologies at the moment are:</p>
+  </div>
+  <ul>
+    {
+      favourites.map(({ icon, label }) => (
+        <li>
+          <svg role="img" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={icon.path} />
+          </svg>
+          {label}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--divider);
+    font-family: var(--font-sans);
+  }
+  h1 {
+    padding-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-bottom: 0.5rem;
+  }
+  a {
+    text-decoration: underline;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-left: 0.5rem;
+    font-family: var(--font-mono);
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+</style>

@@ -1,0 +1,5 @@
+# *
+User-agent: *
+Allow: /
+
+Sitemap: https://rafeejenkins.com/sitemap-index.xml

@@ -1,0 +1,69 @@
+---
+import ThemeToggle from "@rafee/ui/ThemeToggle.astro";
+
+const socials = [
+  { label: "linkedin", href: "https://www.linkedin.com/in/rafeejenkins/" },
+  { label: "github", href: "https://github.com/rafeeJ" },
+  { label: "email", href: "mailto:rafeejenkins@gmail.com" },
+];
+---
+
+<nav>
+  <div class="links">
+    <a href="/">home</a>
+    <a href="/download" data-cv-trigger>cv</a>
+    <a href="/blog">blog</a>
+  </div>
+  <div class="spacer"></div>
+
+  <div class="links desktop">
+    {socials.map((s) => <a href={s.href}>{s.label}</a>)}
+    <ThemeToggle />
+  </div>
+
+  <details class="menu mobile">
+    <summary aria-label="Menu">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </summary>
+    <div class="menu-content">
+      {socials.map((s) => <a class="menu-item" href={s.href}>{s.label}</a>)}
+      <hr />
+      <p class="menu-label">theme</p>
+      <hr />
+      <button class="menu-item" data-theme-choice="light">Light</button>
+      <button class="menu-item" data-theme-choice="dark">Dark</button>
+      <button class="menu-item" data-theme-choice="system">System</button>
+    </div>
+  </details>
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .spacer {
+    flex-grow: 1;
+  }
+  .desktop {
+    display: none;
+  }
+  .mobile svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .desktop {
+      display: flex;
+    }
+    .mobile {
+      display: none;
+    }
+  }
+</style>

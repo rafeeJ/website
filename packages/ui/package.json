@@ -1,0 +1,17 @@
+{
+  "name": "@rafee/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared look & feel for every app: CSS tokens/base styles, dark-mode logic, and a few Astro components.",
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./prose.css": "./src/prose.css",
+    "./theme": "./src/theme.ts",
+    "./ThemeHead.astro": "./src/ThemeHead.astro",
+    "./ThemeToggle.astro": "./src/ThemeToggle.astro"
+  },
+  "peerDependencies": {
+    "astro": "*"
+  }
+}

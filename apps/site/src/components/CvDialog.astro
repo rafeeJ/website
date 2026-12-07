@@ -1,0 +1,62 @@
+---
+import CvButton from "./CvButton.astro";
+---
+
+<dialog class="dialog" id="cv-dialog" aria-labelledby="cv-dialog-title">
+  <form method="dialog">
+    <button class="close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </form>
+  <h2 id="cv-dialog-title">thanks for looking!</h2>
+  <p>the button below will download my CV as a pdf using the Google Docs API.</p>
+  <CvButton />
+</dialog>
+
+<style>
+  dialog[open] {
+    display: grid;
+    gap: 1rem;
+  }
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  p {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    opacity: 0.7;
+    border-radius: 0.125rem;
+    &:hover {
+      opacity: 1;
+    }
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+</style>
+
+<script>
+  // The navbar "cv" link opens this dialog instead of navigating to /download
+  // (the page still works on its own for direct visits and no-JS).
+  const dialog = document.querySelector<HTMLDialogElement>("#cv-dialog")!;
+  document.querySelectorAll("[data-cv-trigger]").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (location.pathname === "/download") return;
+      event.preventDefault();
+      dialog.showModal();
+    }),
+  );
+  // Click on the backdrop closes it.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

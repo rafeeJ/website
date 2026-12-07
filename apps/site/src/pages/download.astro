@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import CvButton from "../components/CvButton.astro";
+---
+
+<Base description="Download my CV">
+  <section>
+    <h1>You can find my CV here.</h1>
+    <p>
+      I wrote a short article about how I implemented a CV download system with Google docs:
+      <a href="/blog/cv-download-button">The best feature on this site (in my opinion)!</a>
+    </p>
+    <div class="action"><CvButton /></div>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding: 2.5rem 0;
+    font-family: var(--font-sans);
+  }
+  h1 {
+    padding-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  p {
+    padding-bottom: 0.5rem;
+    font-weight: 300;
+  }
+  a {
+    text-decoration: underline;
+  }
+  .action {
+    width: fit-content;
+    margin: 0 auto;
+  }
+</style>

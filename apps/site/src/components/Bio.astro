@@ -1,0 +1,63 @@
+<section>
+  <div class="avatar">
+    <img
+      src="https://avatars.githubusercontent.com/u/1508676?s=400&u=dbc0d74f489c3c18f4e935f49c59ebc6fd754a71&v=4"
+      alt="Rafee Jenkins"
+      width="96"
+      height="96"
+    />
+  </div>
+  <div class="name">
+    <h1>Rafee Jenkins</h1>
+    <h2>Software Engineer</h2>
+    <p>Manchester, UK</p>
+  </div>
+</section>
+
+<style>
+  section {
+    display: flow-root;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .avatar {
+    float: left;
+    width: 100%;
+    margin-bottom: 1.25rem;
+    img {
+      width: 6rem;
+      height: 6rem;
+      margin: 0 auto;
+      border-radius: 9999px;
+      object-fit: cover;
+    }
+  }
+  .name {
+    width: fit-content;
+    margin: 0 auto;
+  }
+  h1 {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  p {
+    margin: 0.25rem 0;
+    font-weight: 300;
+  }
+  @media (min-width: 640px) {
+    .avatar {
+      width: fit-content;
+      margin-right: 2.5rem;
+    }
+    .name {
+      /* new block formatting context: sits beside the floated avatar */
+      display: flow-root;
+      width: auto;
+      margin: 0;
+    }
+  }
+</style>
