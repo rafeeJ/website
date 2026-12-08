@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rafeejenkins-inferno",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Cloudflare creates the DNS record + certificate on first deploy.
+  "routes": [{ "pattern": "inferno.rafeejenkins.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": true,
+  // No database_id: `wrangler deploy` creates the database on first deploy.
+  // Then apply the schema once: pnpm --filter inferno run db:migrate:remote
+  "d1_databases": [{ "binding": "DB", "database_name": "inferno", "migrations_dir": "migrations" }]
+  // Writes need the WRITE_TOKEN secret: pnpm exec wrangler secret put WRITE_TOKEN
+}

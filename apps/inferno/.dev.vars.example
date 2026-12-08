@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local dev. Anyone sending this token can add, edit and delete attempts.
+WRITE_TOKEN=change-me

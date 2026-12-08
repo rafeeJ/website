@@ -12,6 +12,28 @@ importers:
         specifier: ^3.6.0
         version: 3.10.2
 
+  apps/inferno:
+    dependencies:
+      '@astrojs/cloudflare':
+        specifier: ^14.4.10
+        version: 14.4.10(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(workerd@1.20261201.1)(wrangler@4.171.0(@types/node@26.6.11))(yaml@2.9.1)
+      '@rafee/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      astro:
+        specifier: ^7.4.14
+        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(prettier@3.10.2)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      wrangler:
+        specifier: ^4.160.0
+        version: 4.171.0(@types/node@26.6.11)
+
   apps/site:
     dependencies:
       '@astrojs/cloudflare':

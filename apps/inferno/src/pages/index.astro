@@ -1,0 +1,588 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base>
+  <main>
+    <div class="title-row">
+      <div>
+        <h1>Inferno log</h1>
+        <p class="lede">Every attempt at the Inferno: where it ended, what went wrong, and whether it's getting better.</p>
+      </div>
+      <div class="actions">
+        <button id="lock" class="btn btn-outline" type="button"><span id="lock-label">Unlock to edit</span></button>
+        <button id="add-attempt" class="btn edit-only" type="button">+ Log attempt</button>
+      </div>
+    </div>
+
+    <p id="load-error" class="error" role="alert"></p>
+
+    <section class="stats" aria-label="Summary">
+      <div class="card stat">
+        <div>
+          <div class="stat-label">Attempts</div>
+          <div class="stat-value" id="stat-attempts">–</div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div>
+          <div class="stat-label">Personal best</div>
+          <div class="stat-value" id="stat-best">–</div>
+          <div class="stat-sub" id="stat-best-sub"></div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div>
+          <div class="stat-label">Average wave, last 10</div>
+          <div class="stat-value" id="stat-avg">–</div>
+          <div class="stat-sub" id="stat-avg-sub"></div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div>
+          <div class="stat-label">Capes</div>
+          <div class="stat-value" id="stat-capes">–</div>
+        </div>
+      </div>
+    </section>
+
+    <fieldset class="range" aria-label="Show attempts">
+      <legend class="sr-only">Show attempts</legend>
+      <label><input type="radio" name="range" value="all" checked /><span>All</span></label>
+      <label><input type="radio" name="range" value="50" /><span>Last 50</span></label>
+      <label><input type="radio" name="range" value="20" /><span>Last 20</span></label>
+    </fieldset>
+
+    <div id="charts" class="viz">
+      <section class="card">
+        <div>
+          <h2>Wave reached</h2>
+          <ul class="legend">
+            <li><span class="key key-dot"></span>Attempt</li>
+            <li><span class="key key-avg"></span>Average of last 5</li>
+            <li><span class="key key-best"></span>Personal best</li>
+            <li><span class="key key-cape"></span>Cape</li>
+          </ul>
+        </div>
+        <div><div id="chart-progress" class="chart"></div></div>
+      </section>
+
+      <div class="chart-pair">
+        <section class="card">
+          <div><h2>What went wrong</h2></div>
+          <div><div id="chart-tags" class="chart"></div></div>
+        </section>
+        <section class="card">
+          <div><h2>Where runs end</h2></div>
+          <div><div id="chart-phases" class="chart"></div></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="log">
+      <h2>Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Date</th>
+              <th class="num">Wave</th>
+              <th>Ended in</th>
+              <th>What went wrong</th>
+              <th>Notes</th>
+              <th class="edit-col"><span class="sr-only">Edit</span></th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+        <p id="log-empty" class="muted">No attempts logged yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="attempt-dialog" class="dialog">
+    <form id="attempt-form">
+      <h2 id="attempt-title">Log an attempt</h2>
+      <div class="field-row">
+        <label class="field">
+          <span>Date</span>
+          <input id="f-date" type="date" required />
+        </label>
+        <label class="field">
+          <span>Wave reached</span>
+          <input id="f-wave" type="number" min="1" max="69" step="1" inputmode="numeric" required placeholder="1–69" />
+        </label>
+      </div>
+      <label class="check">
+        <input id="f-completed" type="checkbox" />
+        <span>Killed Zuk (cape!)</span>
+      </label>
+      <div class="field">
+        <span>What went wrong</span>
+        <div id="f-tags" class="chips"></div>
+        <div class="add-tag">
+          <input id="f-custom-tag" type="text" maxlength="40" placeholder="Add your own tag" />
+          <button id="f-add-tag" class="btn btn-outline btn-sm" type="button">Add</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>Notes</span>
+        <textarea id="f-notes" rows="4" maxlength="4000" placeholder="e.g. Blob and ranger lined up on 58, flicked late"></textarea>
+      </label>
+      <p id="f-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="f-delete" class="btn btn-outline danger" type="button" hidden>Delete</button>
+        <div class="spacer"></div>
+        <button id="f-cancel" class="btn btn-outline" type="button">Cancel</button>
+        <button class="btn" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="unlock-dialog" class="dialog">
+    <form id="unlock-form">
+      <h2>Unlock editing</h2>
+      <p class="muted">Enter the write token (the <code>WRITE_TOKEN</code> secret). It's kept in this browser.</p>
+      <label class="field">
+        <span>Token</span>
+        <input id="u-token" type="password" autocomplete="current-password" required />
+      </label>
+      <p id="u-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <div class="spacer"></div>
+        <button id="u-cancel" class="btn btn-outline" type="button">Cancel</button>
+        <button class="btn" type="submit">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import "../scripts/app";
+</script>
+
+<style>
+  main,
+  .viz,
+  .chart-pair {
+    /* minmax(0, …) lets wide children (the table, SVGs) shrink instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main {
+    display: grid;
+    gap: 1.25rem;
+  }
+  h1 {
+    font-family: var(--font-sans);
+    font-size: 1.875rem;
+    font-weight: 700;
+  }
+  h2 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  .lede,
+  .muted {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+  .error {
+    color: hsl(0 72% 45%);
+    font-size: 0.875rem;
+    &:empty {
+      display: none;
+    }
+  }
+  :global(:root.dark) .error {
+    color: hsl(0 85% 70%);
+  }
+
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  :global(body:not(.can-edit)) .edit-only,
+  :global(body:not(.can-edit)) .edit-col {
+    display: none;
+  }
+
+  /* ---------- Stat tiles ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .stat > div {
+    padding: 1rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .stat-value {
+    font-family: var(--font-sans);
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-sub {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  /* ---------- Range filter ---------- */
+  .range {
+    display: inline-flex;
+    justify-self: start;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    & input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    & span {
+      display: block;
+      padding: 0.25rem 0.75rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    & input:checked + span {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    & input:focus-visible + span {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+
+  /* ---------- Charts ---------- */
+  .viz {
+    display: grid;
+    gap: 1.25rem;
+    --surface: var(--card);
+    --grid: hsl(214 20% 88%);
+    --tick: var(--muted-foreground);
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+  }
+  :global(:root.dark) .viz {
+    --grid: hsl(217 25% 22%);
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+  }
+  .viz h2 {
+    margin-bottom: 0.25rem;
+  }
+  .chart-pair {
+    display: grid;
+    gap: 1.25rem;
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .chart {
+    position: relative;
+    min-height: 2rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    & li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+  }
+  .viz :global(.key) {
+    display: inline-block;
+    flex: none;
+    width: 0.75rem;
+    height: 2px;
+    margin-right: 0.375rem;
+    vertical-align: middle;
+  }
+  .viz :global(.key-dot) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--series-1);
+  }
+  .viz :global(.key-avg) {
+    background: var(--series-2);
+  }
+  .viz :global(.key-best) {
+    background: var(--series-3);
+  }
+  .viz :global(.key-cape) {
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--foreground);
+  }
+
+  .viz :global(svg) {
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+  .viz :global(.grid) {
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .viz :global(.tick),
+  .viz :global(.row-label),
+  .viz :global(.value),
+  .viz :global(.end-label) {
+    font-size: 11px;
+    fill: var(--tick);
+    font-variant-numeric: tabular-nums;
+  }
+  .viz :global(.row-label),
+  .viz :global(.value),
+  .viz :global(.end-label) {
+    font-size: 12px;
+    fill: var(--foreground);
+  }
+  .viz :global(.line) {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .viz :global(.line.avg) {
+    stroke: var(--series-2);
+  }
+  .viz :global(.line.best) {
+    stroke: var(--series-3);
+  }
+  .viz :global(.dot) {
+    fill: var(--series-1);
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+  .viz :global(.dot.cape) {
+    fill: var(--foreground);
+  }
+  .viz :global(.dot.active) {
+    r: 6;
+  }
+  .viz :global(.bar) {
+    fill: var(--series-1);
+  }
+  .viz :global(.bar.cape) {
+    fill: var(--foreground);
+  }
+  .viz :global(.bar.active) {
+    opacity: 0.8;
+  }
+  .viz :global(.crosshair) {
+    stroke: var(--tick);
+    stroke-width: 1;
+  }
+  .viz :global(.hit) {
+    fill: transparent;
+  }
+  .viz :global(.viz-empty) {
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+  .viz :global(.viz-tip[hidden]) {
+    display: none;
+  }
+  .viz :global(.viz-tip) {
+    position: absolute;
+    z-index: 10;
+    max-width: 18rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+  .viz :global(.tip-head) {
+    font-weight: 600;
+    margin-bottom: 0.125rem;
+  }
+  .viz :global(.tip-row) {
+    display: flex;
+    align-items: center;
+  }
+  .viz :global(.tip-tags) {
+    margin-top: 0.25rem;
+  }
+  .viz :global(.tip-notes) {
+    margin-top: 0.25rem;
+    color: var(--muted-foreground);
+  }
+  .viz :global(.muted) {
+    margin-left: 0.25rem;
+    font-size: inherit;
+  }
+
+  /* ---------- Log ---------- */
+  .log h2 {
+    margin-bottom: 0.5rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  table :global(th),
+  table :global(td) {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table :global(.num) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table :global(.nowrap) {
+    white-space: nowrap;
+  }
+  table :global(.notes) {
+    min-width: 14rem;
+    white-space: pre-wrap;
+  }
+  table :global(.tag) {
+    display: inline-block;
+    margin: 0 0.25rem 0.25rem 0;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: var(--muted);
+    white-space: nowrap;
+  }
+  #log-empty {
+    padding: 1rem 0;
+  }
+  :global(.btn-sm) {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  /* ---------- Dialogs ---------- */
+  .dialog form {
+    display: grid;
+    gap: 1rem;
+  }
+  .dialog h2 {
+    font-size: 1.125rem;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    & > span {
+      font-weight: 500;
+    }
+  }
+  input[type="date"],
+  input[type="number"],
+  input[type="text"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
+    &:read-only {
+      color: var(--muted-foreground);
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .chips :global(.chip input) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chips :global(.chip span) {
+    display: inline-block;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chips :global(.chip input:checked + span) {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .chips :global(.chip input:focus-visible + span) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .add-tag {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .danger {
+    color: hsl(0 72% 45%);
+  }
+  .btn[hidden] {
+    display: none;
+  }
+</style>
